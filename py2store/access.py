@@ -235,6 +235,8 @@ def _dflt_config_dir():
     Empty folders do not count, because importing py2store used to make them.
     """
     old = LEGACY_PY2STORE_CONFIG_DIR
+    if os.path.realpath(old) == os.path.realpath(APP_DATA_PY2STORE_CONFIG_DIR):
+        return APP_DATA_PY2STORE_CONFIG_DIR  # the old name is a link to the new folder
     if os.path.lexists(old) and _holds_something(old):
         return old
     return APP_DATA_PY2STORE_CONFIG_DIR
@@ -249,7 +251,9 @@ try:
     user_configs_dirpath = os.path.expanduser(
         getenv("PY2STORE_CONFIGS_DIR", DFLT_PY2STORE_CONFIG_DIR)
     )
-    if user_configs_dirpath == APP_DATA_PY2STORE_CONFIG_DIR:
+    # Without a known home, "~" stays as it is: no folder of that name is to be made.
+    home_is_known = os.path.isabs(os.path.expanduser("~"))
+    if home_is_known and user_configs_dirpath == APP_DATA_PY2STORE_CONFIG_DIR:
         os.makedirs(os.path.dirname(user_configs_dirpath), exist_ok=True)
     mkdir_if_needed(user_configs_dirpath, "user_configs_dirpath", verbose=True)
     my_configs_dirname = os.path.expanduser(

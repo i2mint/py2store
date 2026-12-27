@@ -1,5 +1,5 @@
-"""Which folder py2store reads its configs from. Each case imports it in a new process
-whose home folder is a scratch one."""
+"""Which folder py2store reads its configs from. Where it matters, a case imports it
+in a new process whose home folder is a scratch one."""
 
 import json
 import os
@@ -140,6 +140,33 @@ def test_an_old_folder_that_is_not_there_right_now_is_not_replaced(home):
     out = _run(home, "-c", script)
     assert out.stdout.splitlines()[-1] == str(_old(home))
     assert not _new(home).exists()
+
+
+@needs_links
+def test_an_old_folder_that_is_a_link_to_the_new_one_has_nothing_to_move(home):
+    _put(_new(home), "conf.json", 1)
+    _old(home).symlink_to(_new(home))
+    got = _import_py2store(home)
+    assert got["configs"] == {"conf": 1} and got["warnings"] == []
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the home is found otherwise there")
+def test_without_a_known_home_no_folder_is_made(home):
+    """No HOME, and a user the system does not know, as in some containers."""
+    script = """
+import os, pwd
+os.environ.pop("HOME", None)
+for name in ("CONFIG2PY_DATA_DIR", "XDG_DATA_HOME"):
+    os.environ.pop(name, None)
+def unknown(uid):
+    raise KeyError(uid)
+pwd.getpwuid = unknown
+os.chdir(%r)
+import py2store
+"""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    _run(home, "-c", script % str(home), PYTHONPATH=root)
+    assert list(home.iterdir()) == []
 
 
 def test_a_folder_that_cannot_be_listed_counts_as_holding_something(monkeypatch, tmp_path):

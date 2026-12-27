@@ -20,7 +20,7 @@ authors = [
 ]
 dependencies = [
     "dol",
-    "config2py>=0.1.63",
+    "config2py>=0.1.66",
     "importlib_resources",
 ]
 
