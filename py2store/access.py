@@ -25,6 +25,12 @@ By default, they are::
     ~/.py2store_configs.json and ~/.py2store_defaults.json
 
 respectively.
+
+The other files (the ``*.json`` configs, the ``my`` folder behind ``myconfigs`` and the
+``stores`` folder behind ``mystores``) are in one folder: the one ``PY2STORE_CONFIGS_DIR``
+names, else ``~/.py2store_configs`` if it holds anything (with a warning that names the new
+place), else ``py2store`` in the app data folder (``~/.local/share/py2store``;
+``%LOCALAPPDATA%\\py2store`` on Windows). Nothing is copied or moved from one to the other.
 """
 
 import os
@@ -32,6 +38,7 @@ import importlib
 from warnings import warn
 from functools import reduce
 from operator import getitem
+from config2py import get_app_folder
 from py2store.util import str_to_var_str
 from py2store.sources import AttrDict
 
@@ -184,10 +191,62 @@ def mkdir_if_needed(dirpath, name=None, verbose=True):
     if not os.path.isdir(dirpath):
         name = name or "directory"
         print(f"The {name} doesn't exist. Making it: {dirpath}")
-        os.mkdir(dirpath)
+        os.makedirs(dirpath)
 
 
-DFLT_PY2STORE_CONFIG_DIR = os.path.expanduser("~/.py2store_configs")
+LEGACY_PY2STORE_CONFIG_DIR = os.path.expanduser("~/.py2store_configs")
+APP_DATA_PY2STORE_CONFIG_DIR = get_app_folder("py2store", folder_kind="data")
+
+
+def _holds_something(dirpath):
+    """Whether there is anything but (nested) empty folders in ``dirpath``.
+
+    A link counts as something, and so does a folder that cannot be listed.
+
+    >>> from tempfile import TemporaryDirectory
+    >>> with TemporaryDirectory() as d:
+    ...     os.makedirs(os.path.join(d, "my"))
+    ...     before = _holds_something(d)
+    ...     open(os.path.join(d, "my", "a.json"), "w").close()
+    ...     before, _holds_something(d)
+    (False, True)
+    """
+    if not os.path.isdir(dirpath):
+        return False
+    try:
+        with os.scandir(dirpath) as entries:
+            return any(
+                not entry.is_dir(follow_symlinks=False) or _holds_something(entry.path)
+                for entry in entries
+            )
+    except OSError:
+        return True
+
+
+def _dflt_config_dir():
+    """The old folder as long as it holds something, else the one in the app data folder.
+
+    The old one comes first even if both hold files: it is the one that was read so far.
+    Empty folders do not count, because importing py2store used to make them.
+    """
+    if _holds_something(LEGACY_PY2STORE_CONFIG_DIR):
+        return LEGACY_PY2STORE_CONFIG_DIR
+    return APP_DATA_PY2STORE_CONFIG_DIR
+
+
+def _warn_about_legacy_config_dir():
+    warn(
+        f"py2store reads its configs from {LEGACY_PY2STORE_CONFIG_DIR}, but their place is "
+        f"now {APP_DATA_PY2STORE_CONFIG_DIR}. Move what is in the old folder to the new one "
+        "(py2store does not do it for you) and this warning stops; check first that nothing "
+        "else reads the old folder. To stay with the old folder, set the environment "
+        "variable PY2STORE_CONFIGS_DIR to it.",
+        FutureWarning,
+        stacklevel=3,
+    )
+
+
+DFLT_PY2STORE_CONFIG_DIR = _dflt_config_dir()
 DFLT_MY_CONFIGS_DIRNAME = "my"
 
 try:
@@ -196,6 +255,11 @@ try:
     user_configs_dirpath = os.path.expanduser(
         getenv("PY2STORE_CONFIGS_DIR", DFLT_PY2STORE_CONFIG_DIR)
     )
+    if (
+        "PY2STORE_CONFIGS_DIR" not in os.environ
+        and user_configs_dirpath == LEGACY_PY2STORE_CONFIG_DIR
+    ):
+        _warn_about_legacy_config_dir()
     mkdir_if_needed(user_configs_dirpath, "user_configs_dirpath", verbose=True)
     my_configs_dirname = os.path.expanduser(
         getenv("MY_PY2STORE_DIR_NAME", DFLT_MY_CONFIGS_DIRNAME)
