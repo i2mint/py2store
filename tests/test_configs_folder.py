@@ -9,7 +9,7 @@ import sys
 import pytest
 
 SCRIPT = """
-import json, warnings
+import json, os, warnings
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
     import py2store
@@ -19,6 +19,7 @@ print("RESULT" + json.dumps({
     "configs": dict(access.user_configs),
     "my": sorted(access.myconfigs),
     "warnings": [str(w.message) for w in caught if w.category is FutureWarning],
+    "warned_at": [os.path.basename(w.filename) for w in caught if w.category is FutureWarning],
     "trouble": [str(w.message) for w in caught if "exception" in str(w.message)],
 }))
 """
@@ -51,19 +52,23 @@ def _files(home):
     }
 
 
-def _import_py2store(home, **env):
-    data = str(home / "data")
+def _run(home, *args, **env):
     env = {
         **{k: v for k, v in os.environ.items() if "PY2STORE" not in k},
         "HOME": str(home),
         "USERPROFILE": str(home),
-        "CONFIG2PY_DATA_DIR": data,
+        "CONFIG2PY_DATA_DIR": str(home / "data"),
         **env,
     }
     out = subprocess.run(
-        [sys.executable, "-c", SCRIPT], env=env, capture_output=True, text=True
+        [sys.executable, *args], env=env, capture_output=True, text=True
     )
     assert out.returncode == 0, out.stderr
+    return out
+
+
+def _import_py2store(home, **env):
+    out = _run(home, "-c", SCRIPT, **env)
     [line] = [x for x in out.stdout.splitlines() if x.startswith("RESULT")]
     result = json.loads(line[len("RESULT") :])
     assert result.pop("trouble") == []
@@ -72,7 +77,8 @@ def _import_py2store(home, **env):
 
 def test_without_an_old_folder_the_app_data_folder_is_used(home):
     got = _import_py2store(home)
-    assert got == {"folder": str(_new(home)), "configs": {}, "my": [], "warnings": []}
+    assert (got["configs"], got["my"], got["warnings"]) == ({}, [], [])
+    assert got["folder"] == str(_new(home))
     assert not _old(home).exists()
     _put(_new(home), "conf.json", 1)
     _put(_new(home), "my/mine.json", 2)
@@ -87,6 +93,7 @@ def test_an_old_folder_with_files_is_read_with_one_warning(home, name):
     got = _import_py2store(home)
     assert got["folder"] == str(_old(home))
     [warning] = got["warnings"]
+    assert got["warned_at"] == ["__init__.py"], "where access is imported"
     assert str(_new(home)) in warning and "PY2STORE_CONFIGS_DIR" in warning
     assert _files(home) == before, "nothing copied or moved"
     assert not _new(home).exists()
@@ -101,20 +108,62 @@ def test_the_old_folder_wins_when_both_hold_files(home):
     assert _files(home) == before
 
 
-def test_an_old_folder_with_nothing_in_it_is_left_aside(home):
+@pytest.mark.parametrize("litter", [None, ".DS_Store", "my/Thumbs.db"])
+def test_an_old_folder_with_nothing_in_it_is_left_aside(home, litter):
     (_old(home) / "my").mkdir(parents=True)
+    if litter:
+        _put(_old(home), litter, "")
     got = _import_py2store(home)
     assert got["folder"] == str(_new(home)) and got["warnings"] == []
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="links need a privilege there")
+needs_links = pytest.mark.skipif(
+    sys.platform == "win32", reason="making a link needs a privilege there"
+)
+
+
+@needs_links
 def test_an_old_folder_that_holds_a_link_is_read(home):
     elsewhere = home / "elsewhere"
-    _put(elsewhere, "mine.json", 1)
+    elsewhere.mkdir()  # empty for now: that it is linked to is enough
     _old(home).mkdir()
     (_old(home) / "my").symlink_to(elsewhere)
     got = _import_py2store(home)
-    assert got["folder"] == str(_old(home)) and got["my"] == ["mine.json"]
+    assert got["folder"] == str(_old(home)) and len(got["warnings"]) == 1
+
+
+@needs_links
+def test_an_old_folder_that_is_not_there_right_now_is_not_replaced(home):
+    """A link to a drive that is not mounted, say."""
+    _old(home).symlink_to(home / "unmounted")
+    script = "from py2store import access; print(access.DFLT_PY2STORE_CONFIG_DIR)"
+    out = _run(home, "-c", script)
+    assert out.stdout.splitlines()[-1] == str(_old(home))
+    assert not _new(home).exists()
+
+
+def test_a_folder_that_cannot_be_listed_counts_as_holding_something(monkeypatch, tmp_path):
+    from py2store import access
+
+    def refuse(path):
+        raise PermissionError(path)
+
+    monkeypatch.setattr(access.os, "scandir", refuse)
+    assert access._holds_something(str(tmp_path))
+
+
+def test_a_warning_turned_into_an_error_is_that_warning(home):
+    _put(_old(home), "conf.json", 1)
+    script = """
+try:
+    import py2store
+except FutureWarning as warning:
+    import sys
+    print("stopped by", warning)
+"""
+    out = _run(home, "-W", "error::FutureWarning", "-c", script)
+    assert "stopped by py2store reads its configs from" in out.stdout
+    assert "exception when trying to get configs" not in out.stderr
 
 
 @pytest.mark.parametrize("which", [_old, lambda home: home / "chosen"])

@@ -191,17 +191,22 @@ def mkdir_if_needed(dirpath, name=None, verbose=True):
     if not os.path.isdir(dirpath):
         name = name or "directory"
         print(f"The {name} doesn't exist. Making it: {dirpath}")
-        os.makedirs(dirpath)
+        os.mkdir(dirpath)
 
 
-LEGACY_PY2STORE_CONFIG_DIR = os.path.expanduser("~/.py2store_configs")
+LEGACY_PY2STORE_CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".py2store_configs")
 APP_DATA_PY2STORE_CONFIG_DIR = get_app_folder("py2store", folder_kind="data")
 
 
-def _holds_something(dirpath):
-    """Whether there is anything but (nested) empty folders in ``dirpath``.
+#: Files the file managers of macOS and Windows leave in the folders they show.
+_FILE_MANAGER_LITTER = frozenset({".DS_Store", "Thumbs.db", "desktop.ini"})
 
-    A link counts as something, and so does a folder that cannot be listed.
+
+def _holds_something(dirpath):
+    """Whether there is anything in ``dirpath`` but (nested) empty folders and the files
+    that file managers leave.
+
+    A link inside counts as something, and so does what cannot be read.
 
     >>> from tempfile import TemporaryDirectory
     >>> with TemporaryDirectory() as d:
@@ -211,12 +216,12 @@ def _holds_something(dirpath):
     ...     before, _holds_something(d)
     (False, True)
     """
-    if not os.path.isdir(dirpath):
-        return False
     try:
         with os.scandir(dirpath) as entries:
             return any(
-                not entry.is_dir(follow_symlinks=False) or _holds_something(entry.path)
+                _holds_something(entry.path)
+                if entry.is_dir(follow_symlinks=False)
+                else entry.name not in _FILE_MANAGER_LITTER
                 for entry in entries
             )
     except OSError:
@@ -229,21 +234,10 @@ def _dflt_config_dir():
     The old one comes first even if both hold files: it is the one that was read so far.
     Empty folders do not count, because importing py2store used to make them.
     """
-    if _holds_something(LEGACY_PY2STORE_CONFIG_DIR):
-        return LEGACY_PY2STORE_CONFIG_DIR
+    old = LEGACY_PY2STORE_CONFIG_DIR
+    if os.path.lexists(old) and _holds_something(old):
+        return old
     return APP_DATA_PY2STORE_CONFIG_DIR
-
-
-def _warn_about_legacy_config_dir():
-    warn(
-        f"py2store reads its configs from {LEGACY_PY2STORE_CONFIG_DIR}, but their place is "
-        f"now {APP_DATA_PY2STORE_CONFIG_DIR}. Move what is in the old folder to the new one "
-        "(py2store does not do it for you) and this warning stops; check first that nothing "
-        "else reads the old folder. To stay with the old folder, set the environment "
-        "variable PY2STORE_CONFIGS_DIR to it.",
-        FutureWarning,
-        stacklevel=3,
-    )
 
 
 DFLT_PY2STORE_CONFIG_DIR = _dflt_config_dir()
@@ -255,11 +249,8 @@ try:
     user_configs_dirpath = os.path.expanduser(
         getenv("PY2STORE_CONFIGS_DIR", DFLT_PY2STORE_CONFIG_DIR)
     )
-    if (
-        "PY2STORE_CONFIGS_DIR" not in os.environ
-        and user_configs_dirpath == LEGACY_PY2STORE_CONFIG_DIR
-    ):
-        _warn_about_legacy_config_dir()
+    if user_configs_dirpath == APP_DATA_PY2STORE_CONFIG_DIR:
+        os.makedirs(os.path.dirname(user_configs_dirpath), exist_ok=True)
     mkdir_if_needed(user_configs_dirpath, "user_configs_dirpath", verbose=True)
     my_configs_dirname = os.path.expanduser(
         getenv("MY_PY2STORE_DIR_NAME", DFLT_MY_CONFIGS_DIRNAME)
@@ -451,3 +442,19 @@ try:
 
 except Exception as e:
     warn(f"There was an exception when trying to get configs and defaults: {e}")
+
+# Outside of the ``try``: a filter that makes this warning an error raises it as it is
+if (
+    "PY2STORE_CONFIGS_DIR" not in os.environ
+    and DFLT_PY2STORE_CONFIG_DIR == LEGACY_PY2STORE_CONFIG_DIR
+):
+    warn(
+        f"py2store reads its configs from {LEGACY_PY2STORE_CONFIG_DIR}, but their place is "
+        f"now {APP_DATA_PY2STORE_CONFIG_DIR}. To stop this warning, move everything that is "
+        "in the old folder (hidden files too) into the new one and delete the old one; "
+        "py2store does not do it for you. Check first that nothing else reads the old "
+        "folder. To stay with the old folder, set the environment variable "
+        "PY2STORE_CONFIGS_DIR to it.",
+        FutureWarning,
+        stacklevel=2,
+    )
