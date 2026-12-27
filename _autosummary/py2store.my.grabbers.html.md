@@ -37,7 +37,7 @@ Wrap `val` (bytes) in an IPython display object by content: `Image` for image da
 
 Requires IPython, and uses the `imghdr` module to detect images.
 
-### py2store.my.grabbers.mk_grabber(, key_trans=None, val_trans=None)
+### py2store.my.grabbers.mk_grabber(`*`, key_trans=None, val_trans=None)
 
 Make a function that fetches an object with `get_obj`, with optional pre- and post-processing.
 

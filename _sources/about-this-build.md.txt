@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-23 07:24 UTC** from commit <a href="https://github.com/i2mint/py2store/commit/b3c96f09b78f813b162f3f94d7b793d62e739721"><code>b3c96f0</code></a> on branch <code>master</code>, for **py2store 0.1.30** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-27 08:51 UTC** from commit <a href="https://github.com/i2mint/py2store/commit/4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88"><code>4b8d3a8</code></a> on branch <code>master</code>, for **py2store 0.1.31** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.31) is behind the latest release on PyPI (0.1.32): `pip install py2store` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/py2store/commit/b3c96f09b78f813b162f3f94d7b793d62e739721"><code>b3c96f09b78f813b162f3f94d7b793d62e739721</code></a> |
+| Commit | <a href="https://github.com/i2mint/py2store/commit/4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88"><code>4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +28,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/py2store</code> |
-| Run | <a href="https://github.com/i2mint/py2store/actions/runs/45130657143">45130657143</a> |
+| Run | <a href="https://github.com/i2mint/py2store/actions/runs/52083829231">52083829231</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>b3c96f09b78f813b162f3f94d7b793d62e739721</code> (in the history of the built commit) |
+| Event commit | <code>4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.24 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +55,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/py2store/0.1.30/">0.1.30</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/py2store/0.1.32/">0.1.32</a>, newer than the documented version (0.1.31).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/py2store && cd py2store
-git checkout b3c96f09b78f813b162f3f94d7b793d62e739721
-pip install "epythet==0.2.24"
+git checkout 4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -30,6 +30,12 @@ By default, they are:
 
 respectively.
 
+The other files (the `*.json` configs, the `my` folder behind `myconfigs` and the
+`stores` folder behind `mystores`) are in one folder: the one `PY2STORE_CONFIGS_DIR`
+names, else `~/.py2store_configs` if it holds anything (with a warning that names the new
+place), else `py2store` in the app data folder (`~/.local/share/py2store`;
+`%LOCALAPPDATA%\py2store` on Windows). Nothing is copied or moved from one to the other.
+
 ### Functions
 
 | [`add_json_ext`](#py2store.access.add_json_ext)(k)                           | Append `.json` to `k`.                                                                                                                                   |

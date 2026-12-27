@@ -2,7 +2,6 @@
 
 > Tools to create simple and consistent interfaces to complicated and varied data sources.
 
-
 ## Pages in this subsection
 
 - [py2store](py2store.html.md): py2store: tools to create simple and consistent interfaces to complicated and varied data sources.
@@ -13,7 +12,7 @@
 - [py2store.dig](py2store.dig.html.md): Forwards to dol.dig:
 - [py2store.errors](py2store.errors.html.md): Forwards to dol.errors:
 - [py2store.ext](py2store.ext.html.md): py2store Extensions, Add-ons, etc.
-- [py2store.ext.dataframes](py2store.ext.dataframes.html.md): Data as &#96;pandas.DataFrame&#96; from various sources
+- [py2store.ext.dataframes](py2store.ext.dataframes.html.md): Data as pandas.DataFrame from various sources
 - [py2store.ext.docx](py2store.ext.docx.html.md): Simple access to docx (Word Doc) elements.
 - [py2store.ext.github](py2store.ext.github.html.md): a data object layer for github
 - [py2store.ext.gitlab](py2store.ext.gitlab.html.md): Stores to talk to gitlab, using requests.
@@ -54,7 +53,7 @@
 - [py2store.stores.local_store](py2store.stores.local_store.html.md): Stores that read and write local files as key-value mappings.
 - [py2store.stores.s3_store](py2store.stores.s3_store.html.md): Forwards to s3dol.s3_store
 - [py2store.stores.sql_w_sqlalchemy](py2store.stores.sql_w_sqlalchemy.html.md): Forwards to sqldol
-- [py2store.test](py2store.test.html.md): | &#96;djoin&#96;(&#92;&#42;paths)       |    |
+- [py2store.test](py2store.test.html.md): | djoin(&#42;paths) | |
 - [py2store.test.local_files_test](py2store.test.local_files_test.html.md): testing local files functionality
 - [py2store.test.quick_test](py2store.test.quick_test.html.md): a quick test
 - [py2store.test.util](py2store.test.util.html.md): utils for testing
@@ -67,7 +66,7 @@
 - [py2store.utils.cache_descriptors](py2store.utils.cache_descriptors.html.md): descriptors to cache data
 - [py2store.utils.cumul_aggreg_write](py2store.utils.cumul_aggreg_write.html.md): utils for bulk writing – accumulate, aggregate and write when some condition is met
 - [py2store.utils.explicit](py2store.utils.explicit.html.md): utils to make stores based on a the input data itself
-- [py2store.utils.glom](py2store.utils.glom.html.md): &#42;glom is a util to extract stuff from nested structures.&#42;
+- [py2store.utils.glom](py2store.utils.glom.html.md): glom is a util to extract stuff from nested structures.
 - [py2store.utils.mappify](py2store.utils.mappify.html.md): Utils to wrap any object into a mapping interface
 - [py2store.utils.mg_selectors](py2store.utils.mg_selectors.html.md): Selectors that use the mongo-query interface
 - [py2store.utils.mongoquery](py2store.utils.mongoquery.html.md): Transform mongo-like selector dicts (filters) into boolean functions that implement the condition

@@ -352,6 +352,12 @@
 <span class="sd">    ~/.py2store_configs.json and ~/.py2store_defaults.json</span>
 
 <span class="sd">respectively.</span>
+
+<span class="sd">The other files (the ``*.json`` configs, the ``my`` folder behind ``myconfigs`` and the</span>
+<span class="sd">``stores`` folder behind ``mystores``) are in one folder: the one ``PY2STORE_CONFIGS_DIR``</span>
+<span class="sd">names, else ``~/.py2store_configs`` if it holds anything (with a warning that names the new</span>
+<span class="sd">place), else ``py2store`` in the app data folder (``~/.local/share/py2store``;</span>
+<span class="sd">``%LOCALAPPDATA%\\py2store`` on Windows). Nothing is copied or moved from one to the other.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
@@ -359,6 +365,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reduce</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">getitem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">config2py</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_app_folder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">py2store.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">str_to_var_str</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">py2store.sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">AttrDict</span>
 
@@ -544,7 +551,55 @@
 
 
 
-<span class="n">DFLT_PY2STORE_CONFIG_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~/.py2store_configs"</span><span class="p">)</span>
+<span class="n">LEGACY_PY2STORE_CONFIG_DIR</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~"</span><span class="p">),</span> <span class="s2">".py2store_configs"</span><span class="p">)</span>
+<span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span> <span class="o">=</span> <span class="n">get_app_folder</span><span class="p">(</span><span class="s2">"py2store"</span><span class="p">,</span> <span class="n">folder_kind</span><span class="o">=</span><span class="s2">"data"</span><span class="p">)</span>
+
+
+<span class="c1">#: Files the file managers of macOS and Windows leave in the folders they show.</span>
+<span class="n">_FILE_MANAGER_LITTER</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span><span class="s2">".DS_Store"</span><span class="p">,</span> <span class="s2">"Thumbs.db"</span><span class="p">,</span> <span class="s2">"desktop.ini"</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_holds_something</span><span class="p">(</span><span class="n">dirpath</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether there is anything in ``dirpath`` but (nested) empty folders and the files</span>
+<span class="sd">    that file managers leave.</span>
+
+<span class="sd">    A link inside counts as something, and so does what cannot be read.</span>
+
+<span class="sd">    &gt;&gt;&gt; from tempfile import TemporaryDirectory</span>
+<span class="sd">    &gt;&gt;&gt; with TemporaryDirectory() as d:</span>
+<span class="sd">    ...     os.makedirs(os.path.join(d, "my"))</span>
+<span class="sd">    ...     before = _holds_something(d)</span>
+<span class="sd">    ...     open(os.path.join(d, "my", "a.json"), "w").close()</span>
+<span class="sd">    ...     before, _holds_something(d)</span>
+<span class="sd">    (False, True)</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">os</span><span class="o">.</span><span class="n">scandir</span><span class="p">(</span><span class="n">dirpath</span><span class="p">)</span> <span class="k">as</span> <span class="n">entries</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
+                <span class="n">_holds_something</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">is_dir</span><span class="p">(</span><span class="n">follow_symlinks</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="k">else</span> <span class="n">entry</span><span class="o">.</span><span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_FILE_MANAGER_LITTER</span>
+                <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">entries</span>
+            <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_dflt_config_dir</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""The old folder as long as it holds something, else the one in the app data folder.</span>
+
+<span class="sd">    The old one comes first even if both hold files: it is the one that was read so far.</span>
+<span class="sd">    Empty folders do not count, because importing py2store used to make them.</span>
+<span class="sd">    """</span>
+    <span class="n">old</span> <span class="o">=</span> <span class="n">LEGACY_PY2STORE_CONFIG_DIR</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="o">==</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span>  <span class="c1"># the old name is a link to the new folder</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">lexists</span><span class="p">(</span><span class="n">old</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_holds_something</span><span class="p">(</span><span class="n">old</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">old</span>
+    <span class="k">return</span> <span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span>
+
+
+<span class="n">DFLT_PY2STORE_CONFIG_DIR</span> <span class="o">=</span> <span class="n">_dflt_config_dir</span><span class="p">()</span>
 <span class="n">DFLT_MY_CONFIGS_DIRNAME</span> <span class="o">=</span> <span class="s2">"my"</span>
 
 <span class="k">try</span><span class="p">:</span>
@@ -553,6 +608,10 @@
     <span class="n">user_configs_dirpath</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span>
         <span class="n">getenv</span><span class="p">(</span><span class="s2">"PY2STORE_CONFIGS_DIR"</span><span class="p">,</span> <span class="n">DFLT_PY2STORE_CONFIG_DIR</span><span class="p">)</span>
     <span class="p">)</span>
+    <span class="c1"># Without a known home, "~" stays as it is: no folder of that name is to be made.</span>
+    <span class="n">home_is_known</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isabs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="s2">"~"</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">home_is_known</span> <span class="ow">and</span> <span class="n">user_configs_dirpath</span> <span class="o">==</span> <span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">user_configs_dirpath</span><span class="p">),</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">mkdir_if_needed</span><span class="p">(</span><span class="n">user_configs_dirpath</span><span class="p">,</span> <span class="s2">"user_configs_dirpath"</span><span class="p">,</span> <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">my_configs_dirname</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span>
         <span class="n">getenv</span><span class="p">(</span><span class="s2">"MY_PY2STORE_DIR_NAME"</span><span class="p">,</span> <span class="n">DFLT_MY_CONFIGS_DIRNAME</span><span class="p">)</span>
@@ -759,6 +818,22 @@
 
 <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
     <span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"There was an exception when trying to get configs and defaults: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Outside of the ``try``: a filter that makes this warning an error raises it as it is</span>
+<span class="k">if</span> <span class="p">(</span>
+    <span class="s2">"PY2STORE_CONFIGS_DIR"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span>
+    <span class="ow">and</span> <span class="n">DFLT_PY2STORE_CONFIG_DIR</span> <span class="o">==</span> <span class="n">LEGACY_PY2STORE_CONFIG_DIR</span>
+<span class="p">):</span>
+    <span class="n">warn</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"py2store reads its configs from </span><span class="si">{</span><span class="n">LEGACY_PY2STORE_CONFIG_DIR</span><span class="si">}</span><span class="s2">, but their place is "</span>
+        <span class="sa">f</span><span class="s2">"now </span><span class="si">{</span><span class="n">APP_DATA_PY2STORE_CONFIG_DIR</span><span class="si">}</span><span class="s2">. To stop this warning, move everything that is "</span>
+        <span class="s2">"in the old folder (hidden files too) into the new one and delete the old one; "</span>
+        <span class="s2">"py2store does not do it for you. Check first that nothing else reads the old "</span>
+        <span class="s2">"folder. To stay with the old folder, set the environment variable "</span>
+        <span class="s2">"PY2STORE_CONFIGS_DIR to it."</span><span class="p">,</span>
+        <span class="ne">FutureWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+    <span class="p">)</span>
 </pre></div>
         </article>
       </div>
@@ -787,7 +862,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=a9ed77be"></script>
+</div><script src="../../_static/documentation_options.js?v=00ad03d8"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
