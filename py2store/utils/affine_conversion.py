@@ -32,7 +32,15 @@ class AffineConverter:
 
     @classmethod
     def from_slope_and_intercept(cls, slope=1.0, intercept=0.0):
-        cls(offset=-intercept / slope, scale=slope)
+        """A converter that does ``slope * val + intercept``.
+
+        >>> convert = AffineConverter.from_slope_and_intercept(slope=2, intercept=6)
+        >>> convert(1)
+        8.0
+        >>> convert.inv(8)
+        1.0
+        """
+        return cls(offset=-intercept / slope, scale=slope)
 
     def __call__(self, x):
         return (x - self.offset) * self.scale
