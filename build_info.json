@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-27T08:51:31Z",
+  "built_at": "2026-12-29T19:19:45Z",
   "package": {
     "name": "py2store",
-    "version": "0.1.31",
+    "version": "0.1.32",
     "display_name": "py2store",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88",
-    "short_commit": "4b8d3a8",
+    "commit": "352fb5adc289d38fb791abff1eb7f96647434d0c",
+    "short_commit": "352fb5a",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/py2store",
-    "commit_url": "https://github.com/i2mint/py2store/commit/4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88",
+    "commit_url": "https://github.com/i2mint/py2store/commit/352fb5adc289d38fb791abff1eb7f96647434d0c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/py2store",
-    "sha": "4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88",
+    "sha": "352fb5adc289d38fb791abff1eb7f96647434d0c",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "52083829231",
-    "run_url": "https://github.com/i2mint/py2store/actions/runs/52083829231",
+    "run_id": "52594827491",
+    "run_url": "https://github.com/i2mint/py2store/actions/runs/52594827491",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 69,
-    "objects_documented": 173
+    "objects_documented": 174
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.32",
+    "latest": "0.1.33",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/py2store && cd py2store\ngit checkout 4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/py2store && cd py2store\ngit checkout 352fb5adc289d38fb791abff1eb7f96647434d0c\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.31) is behind the latest release on PyPI (0.1.32): `pip install py2store` gives newer code than these docs describe."
+      "The documented version (0.1.32) is behind the latest release on PyPI (0.1.33): `pip install py2store` gives newer code than these docs describe."
     ]
   }
 }

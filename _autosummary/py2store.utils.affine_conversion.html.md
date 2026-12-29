@@ -41,6 +41,18 @@ val / scale + offset
 10.0
 ```
 
+#### *classmethod* from_slope_and_intercept(slope=1.0, intercept=0.0)
+
+A converter that does `slope * val + intercept`.
+
+```pycon
+>>> convert = AffineConverter.from_slope_and_intercept(slope=2, intercept=6)
+>>> convert(1)
+8.0
+>>> convert.inv(8)
+1.0
+```
+
 ### py2store.utils.affine_conversion.get_affine_converter_and_inverse(scale=1, offset=0, source_type_cast=None, target_type_cast=None)
 
 Getting two affine functions with given scale and offset, that are inverse of each other. Namely (for input val):

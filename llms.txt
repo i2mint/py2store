@@ -75,7 +75,7 @@
 - [py2store.utils.signatures](_autosummary/py2store.utils.signatures.html.md): Deprecated: Forwards to py2store.signatures
 - [py2store.utils.timeseries_caching](_autosummary/py2store.utils.timeseries_caching.html.md): Tools to cache time-series data.
 - [py2store.utils.uri_utils](_autosummary/py2store.utils.uri_utils.html.md): utils to work with URIs
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-27 08:51 UTC from commit 4b8d3a8 on branch master, for py2st...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-29 19:19 UTC from commit 352fb5a on branch master, for py2st...
 
 ## Optional
 

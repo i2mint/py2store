@@ -381,6 +381,19 @@ Note, it does it as</p>
 <span class="go">10.0</span>
 </pre></div>
 </div>
+<dl class="py method">
+<dt class="sig sig-object py" id="py2store.utils.affine_conversion.AffineConverter.from_slope_and_intercept">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_slope_and_intercept</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">slope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">intercept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/py2store/utils/affine_conversion.html#AffineConverter.from_slope_and_intercept"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#py2store.utils.affine_conversion.AffineConverter.from_slope_and_intercept" title="Link to this definition">¶</a></dt>
+<dd><p>A converter that does <code class="docutils literal notranslate"><span class="pre">slope</span> <span class="pre">*</span> <span class="pre">val</span> <span class="pre">+</span> <span class="pre">intercept</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">convert</span> <span class="o">=</span> <span class="n">AffineConverter</span><span class="o">.</span><span class="n">from_slope_and_intercept</span><span class="p">(</span><span class="n">slope</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">intercept</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">convert</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="go">8.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">convert</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="go">1.0</span>
+</pre></div>
+</div>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py function">
@@ -485,7 +498,10 @@ the functions that are returned are intended to be used in long loops.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">py2store.utils.affine_conversion</a><ul>
-<li><a class="reference internal" href="#py2store.utils.affine_conversion.AffineConverter"><code class="docutils literal notranslate"><span class="pre">AffineConverter</span></code></a></li>
+<li><a class="reference internal" href="#py2store.utils.affine_conversion.AffineConverter"><code class="docutils literal notranslate"><span class="pre">AffineConverter</span></code></a><ul>
+<li><a class="reference internal" href="#py2store.utils.affine_conversion.AffineConverter.from_slope_and_intercept"><code class="docutils literal notranslate"><span class="pre">AffineConverter.from_slope_and_intercept()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#py2store.utils.affine_conversion.get_affine_converter_and_inverse"><code class="docutils literal notranslate"><span class="pre">get_affine_converter_and_inverse()</span></code></a></li>
 </ul>
 </li>
@@ -498,7 +514,7 @@ the functions that are returned are intended to be used in long loops.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=00ad03d8"></script>
+</div><script src="../_static/documentation_options.js?v=201c9933"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

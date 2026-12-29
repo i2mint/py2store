@@ -359,9 +359,20 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">scale</span> <span class="o">=</span> <span class="n">scale</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">offset</span> <span class="o">=</span> <span class="n">offset</span>
 
+<div class="viewcode-block" id="AffineConverter.from_slope_and_intercept">
+<a class="viewcode-back" href="../../../_autosummary/py2store.utils.affine_conversion.html#py2store.utils.affine_conversion.AffineConverter.from_slope_and_intercept">[docs]</a>
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">from_slope_and_intercept</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">slope</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">intercept</span><span class="o">=</span><span class="mf">0.0</span><span class="p">):</span>
-        <span class="bp">cls</span><span class="p">(</span><span class="n">offset</span><span class="o">=-</span><span class="n">intercept</span> <span class="o">/</span> <span class="n">slope</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">slope</span><span class="p">)</span>
+<span class="w">        </span><span class="sd">"""A converter that does ``slope * val + intercept``.</span>
+
+<span class="sd">        &gt;&gt;&gt; convert = AffineConverter.from_slope_and_intercept(slope=2, intercept=6)</span>
+<span class="sd">        &gt;&gt;&gt; convert(1)</span>
+<span class="sd">        8.0</span>
+<span class="sd">        &gt;&gt;&gt; convert.inv(8)</span>
+<span class="sd">        1.0</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">offset</span><span class="o">=-</span><span class="n">intercept</span> <span class="o">/</span> <span class="n">slope</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="n">slope</span><span class="p">)</span></div>
+
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">offset</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">scale</span>
@@ -512,7 +523,7 @@
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=00ad03d8"></script>
+</div><script src="../../../_static/documentation_options.js?v=201c9933"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>

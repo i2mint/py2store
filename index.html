@@ -623,7 +623,7 @@ True
 </div>
 </section>
 <section id="value-transformation-a-k-a-serialization-and-deserialization">
-<h3>value transformation (a.k.a. serialization and deserialization)<a class="headerlink" href="#value-transformation-a-k-a-serialization-and-deserialization" title="Link to this heading">¶</a></h3>
+<span id="value-transformation-aka-serialization-and-deserialization"></span><h3>value transformation (a.k.a. serialization and deserialization)<a class="headerlink" href="#value-transformation-a-k-a-serialization-and-deserialization" title="Link to this heading">¶</a></h3>
 <p>For <code class="docutils literal notranslate"><span class="pre">.py</span></code> files, it makes sense to get data as text, not bytes. So let’s tell our reader/store that’s what we want…</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">py2store</span><span class="w"> </span><span class="kn">import</span> <span class="n">wrap_kvs</span>
 
@@ -1256,7 +1256,7 @@ First 4 file names in the zip: ['AK.TXT', 'AL.TXT', 'AR.TXT', 'AZ.TXT']
 <p>You see? The keys that the “backend” is using are actually prefixed with <code class="docutils literal notranslate"><span class="pre">&quot;/ROOT/&quot;</span></code></p>
 </section>
 <section id="serialization-deserialization">
-<h2>Serialization/Deserialization<a class="headerlink" href="#serialization-deserialization" title="Link to this heading">¶</a></h2>
+<span id="serializationdeserialization"></span><h2>Serialization/Deserialization<a class="headerlink" href="#serialization-deserialization" title="Link to this heading">¶</a></h2>
 <p>Let’s now demo serialization and deserialization.</p>
 <p>Say we want to deserialize any text we stored by appending <code class="docutils literal notranslate"><span class="pre">&quot;hello</span> <span class="pre">&quot;</span></code> to everything stored.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># defining the store</span>
@@ -1543,7 +1543,7 @@ First 4 file names in the zip: ['AK.TXT', 'AL.TXT', 'AR.TXT', 'AZ.TXT']
 <section id="miscellaneous">
 <h1>Miscellaneous<a class="headerlink" href="#miscellaneous" title="Link to this heading">¶</a></h1>
 <section id="id1">
-<h2>Caching<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<span id="caching-1"></span><h2>Caching<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
 <p>There’s some basic caching capabilities in py2store. Basic, but covers a lot of use cases. But if you want to bring your own caching tools, you might be able to use them here too.</p>
 <p>For example, the very popular <code class="docutils literal notranslate"><span class="pre">cachetools</span></code> uses a <code class="docutils literal notranslate"><span class="pre">dict</span></code> as it’s default cache store, but you can specify any mutable mapping (that takes tuples as keys!).</p>
 <p>Say you want to use local files as your cache. Try something like this:</p>
@@ -1681,7 +1681,7 @@ First 4 file names in the zip: ['AK.TXT', 'AL.TXT', 'AR.TXT', 'AZ.TXT']
 </div>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-27 08:51 UTC from <a href="https://github.com/i2mint/py2store/commit/4b8d3a8f8fee13aefcb46a2c6e8217944f12ef88">4b8d3a8</a> (master) · py2store 0.1.31 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-29 19:19 UTC from <a href="https://github.com/i2mint/py2store/commit/352fb5adc289d38fb791abff1eb7f96647434d0c">352fb5a</a> (master) · py2store 0.1.32 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -1800,7 +1800,7 @@ First 4 file names in the zip: ['AK.TXT', 'AL.TXT', 'AR.TXT', 'AZ.TXT']
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=00ad03d8"></script>
+</div><script src="_static/documentation_options.js?v=201c9933"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
